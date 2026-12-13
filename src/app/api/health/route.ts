@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { connectDB, isMongoConfigured } from "@/lib/db";
+import { getModelStatus } from "@/lib/inference";
 
 export async function GET() {
+  const model = getModelStatus();
+
   if (!isMongoConfigured()) {
     return NextResponse.json(
       {
         status: "unconfigured",
         database: "not_configured",
+        modelAvailable: model.available,
         message: "MONGODB_URI is not configured in .env.local yet.",
       },
       { status: 503 }
@@ -21,12 +25,15 @@ export async function GET() {
       status: "ok",
       database: "connected",
       dbName,
+      modelAvailable: model.available,
+      inferenceMode: model.mode,
     });
   } catch {
     return NextResponse.json(
       {
         status: "error",
         database: "disconnected",
+        modelAvailable: model.available,
         message: "Unable to connect to MongoDB Atlas. Check your connection string and IP allowlist.",
       },
       { status: 503 }
