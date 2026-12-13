@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/layout/app-shell";
 
-// NOTE: Route protection is added with real authentication in Phase 3.
+// Route protection for personal routes is enforced in src/proxy.ts and in every /api/* handler.
 export default function DashboardGroupLayout({ children }: { children: React.ReactNode }) {
   return <AppShell>{children}</AppShell>;
 }

@@ -1,20 +1,14 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AuthFormPreview } from "@/components/auth/auth-form-preview";
+import { LoginForm } from "@/components/auth/login-form";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Log in – EyeLens AI" };
 
 export default function LoginPage() {
   return (
-    <AuthFormPreview
-      title="Welcome back"
-      description="Log in to view your analyses."
-      submitLabel="Log in"
-      fields={[
-        { id: "email", label: "Email", type: "email", autoComplete: "email" },
-        { id: "password", label: "Password", type: "password", autoComplete: "current-password" },
-      ]}
-      footer={<span>No account? <Link href="/register" className="font-medium text-teal-dark underline">Register</Link></span>}
-    />
+    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <LoginForm />
+    </Suspense>
   );
 }
