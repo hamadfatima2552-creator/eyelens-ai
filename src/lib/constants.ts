@@ -1,10 +1,11 @@
 export const APP_NAME = "EyeLens AI";
 
 export const NAV_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#grades", label: "DR grades" },
-  { href: "#safety", label: "Safety" },
+  { href: "/#about", label: "About DR" },
+  { href: "/#grades", label: "Severity grades" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/model-performance", label: "Model" },
+  { href: "/#safety", label: "Safety" },
 ] as const;
 
 /**

@@ -4,13 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, Menu, X } from "lucide-react";
 import { APP_NAME, NAV_LINKS } from "@/lib/constants";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-navy text-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-navy/95 text-white backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal">
             <Eye className="h-5 w-5" aria-hidden />
@@ -18,24 +20,28 @@ export function SiteHeader() {
           {APP_NAME}
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-5 lg:flex">
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm text-slate-200 hover:text-white">
+            <Link key={l.href} href={l.href} className="text-sm text-slate-200 transition-colors hover:text-white">
               {l.label}
-            </a>
+            </Link>
           ))}
-          <span
-            className="rounded-md border border-white/20 px-3 py-1.5 text-sm text-slate-300"
-            title="Available in Phase 3"
-          >
-            Login (coming soon)
-          </span>
         </nav>
 
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), "h-9 px-3 text-white hover:bg-white/10 hover:text-white")}>
+            Log in
+          </Link>
+          <Link href="/analysis/new" className={cn(buttonVariants(), "h-9 bg-teal px-4 text-white hover:bg-teal-dark")}>
+            Start Analysis
+          </Link>
+        </div>
+
         <button
-          className="rounded-md p-2 hover:bg-white/10 md:hidden"
+          className="rounded-md p-2 hover:bg-white/10 lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -43,17 +49,20 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav aria-label="Mobile" className="border-t border-white/10 px-4 pb-4 md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-4 pb-4 lg:hidden">
           {NAV_LINKS.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="block py-3 text-slate-200"
-            >
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block py-3 text-slate-200">
               {l.label}
-            </a>
+            </Link>
           ))}
+          <div className="mt-2 flex gap-2">
+            <Link href="/login" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "h-10 flex-1 bg-transparent text-white hover:bg-white/10 hover:text-white")}>
+              Log in
+            </Link>
+            <Link href="/analysis/new" onClick={() => setOpen(false)} className={cn(buttonVariants(), "h-10 flex-1 bg-teal text-white hover:bg-teal-dark")}>
+              Start Analysis
+            </Link>
+          </div>
         </nav>
       )}
     </header>
