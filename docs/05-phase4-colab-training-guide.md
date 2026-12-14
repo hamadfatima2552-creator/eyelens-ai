@@ -8,9 +8,13 @@ This guide walks you step by step through training the real **EyeLens AI** diabe
    - `1. Original Images/b. Testing Set/` (103 `.jpg` fundus images)
    - `2. Groundtruths/a. IDRiD_Disease Grading_Training Labels.csv`
    - `2. Groundtruths/b. IDRiD_Disease Grading_Testing Labels.csv`
-2. Upload the unzipped `B. Disease Grading` contents to your Google Drive inside:
+2. Upload the unzipped `B. Disease Grading` folder to your Google Drive at:
    ```
-   MyDrive/EyeLens-AI/IDRiD/
+   /content/drive/MyDrive/EyeLens-AI/B. Disease Grading
+   ```
+   Training checkpoints and exported artifacts are saved automatically to:
+   ```
+   /content/drive/MyDrive/EyeLens-AI/phase4_outputs
    ```
 
 ## 2. Open the notebook in Google Colab
