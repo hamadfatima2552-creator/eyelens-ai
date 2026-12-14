@@ -1,0 +1,11 @@
+.env.local
+.env.*.local
+.git
+docs/
+tests/
+ml/notebooks/
+ml/data/
+ml/model/*.keras
+*.log
+__pycache__/
+.venv/

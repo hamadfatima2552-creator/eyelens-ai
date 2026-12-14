@@ -63,7 +63,7 @@ export const createScanSchema = z.object({
     .object({
       fileName: z.string().trim().max(200).optional(),
       mimeType: z.enum(["image/jpeg", "image/png"]).optional(),
-      sizeBytes: z.number().int().min(1).max(8 * 1024 * 1024).optional(),
+      sizeBytes: z.number().int().min(1).max(4 * 1024 * 1024).optional(),
     })
     .optional(),
 });

@@ -2,8 +2,8 @@
 export const MODEL_AVAILABLE = false;
 
 export const UPLOAD_RULES = {
-  maxBytes: 8 * 1024 * 1024,
-  maxMb: 8,
+  maxBytes: 4 * 1024 * 1024,
+  maxMb: 4,
   mimeTypes: ["image/jpeg", "image/png"],
   extensions: [".jpg", ".jpeg", ".png"],
 } as const;

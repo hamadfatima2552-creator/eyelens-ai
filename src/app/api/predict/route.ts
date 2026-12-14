@@ -14,8 +14,8 @@ import { getUserUsageToday, incrementUserUsageToday } from "@/lib/usage";
 import { DISCLAIMER_SHORT } from "@/lib/constants";
 
 function getMaxUploadBytes(): number {
-  const mb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "8", 10);
-  const safeMb = Number.isFinite(mb) && mb > 0 ? mb : 8;
+  const mb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "4", 10);
+  const safeMb = Number.isFinite(mb) && mb > 0 ? Math.min(mb, 4) : 4;
   return safeMb * 1024 * 1024;
 }
 

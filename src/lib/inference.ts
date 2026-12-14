@@ -139,12 +139,25 @@ export function loadEvaluationMetrics(): EvaluationMetrics | null {
   }
 }
 
+function resolveRemotePredictUrl(): string {
+  if (process.env.INFERENCE_API_URL) {
+    return process.env.INFERENCE_API_URL.trim();
+  }
+  if (process.env.INFERENCE_SERVICE_URL) {
+    return `${process.env.INFERENCE_SERVICE_URL.trim().replace(/\/$/, "")}/predict`;
+  }
+  return "";
+}
+
 export function getModelStatus() {
-  const mode = process.env.INFERENCE_MODE === "remote" ? "remote" : "onnx";
+  const remoteUrl = resolveRemotePredictUrl();
+  const mode =
+    process.env.INFERENCE_MODE === "remote" || Boolean(process.env.INFERENCE_SERVICE_URL)
+      ? "remote"
+      : "onnx";
   const modelPath = resolveModelPath();
   const hasOnnxFile = fs.existsSync(modelPath);
-  const hasRemoteUrl = Boolean(process.env.INFERENCE_API_URL);
-  const available = mode === "remote" ? hasRemoteUrl : hasOnnxFile;
+  const available = mode === "remote" ? Boolean(remoteUrl) : hasOnnxFile;
   const spec = loadModelSpec();
   const metrics = loadEvaluationMetrics();
 
@@ -413,16 +426,24 @@ export async function runRealInference(imageBuffer: Buffer): Promise<InferenceOu
   const spec = status.spec ?? DEFAULT_SPEC;
 
   if (status.mode === "remote") {
-    const apiUrl = process.env.INFERENCE_API_URL!;
+    const apiUrl = resolveRemotePredictUrl();
+    if (!apiUrl) {
+      throw new ModelNotReadyError("Inference backend URL is not configured.");
+    }
     const form = new FormData();
     form.append("image", new Blob([new Uint8Array(imageBuffer)]), "fundus.jpg");
     const headers: Record<string, string> = {};
     if (process.env.INFERENCE_API_KEY) {
       headers.Authorization = `Bearer ${process.env.INFERENCE_API_KEY}`;
     }
-    const res = await fetch(apiUrl, { method: "POST", body: form, headers });
+    const res = await fetch(apiUrl, {
+      method: "POST",
+      body: form,
+      headers,
+      signal: AbortSignal.timeout(25000),
+    });
     if (!res.ok) {
-      throw new Error("Remote inference API returned an error.");
+      throw new Error(`Inference backend returned HTTP ${res.status}.`);
     }
     const data = (await res.json()) as { scores: number[] };
     const scores = normalizeToProbabilities(data.scores);
