@@ -4,6 +4,7 @@ import { User } from "@/models/User";
 import { verifyPassword } from "@/lib/auth";
 import { createSessionToken, getSessionCookieOptions } from "@/lib/session";
 import { formatZodError, loginSchema } from "@/lib/validations";
+import { logServerError } from "@/lib/safe-log";
 import {
   checkLoginRateLimit,
   recordFailedLogin,
@@ -93,7 +94,8 @@ export async function POST(request: Request) {
 
     response.cookies.set({ ...getSessionCookieOptions(), value: token });
     return response;
-  } catch {
+  } catch (err) {
+    logServerError("api/auth/login", err);
     return NextResponse.json(
       { error: "Login failed. Please try again." },
       { status: 500 }

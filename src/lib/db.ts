@@ -16,8 +16,13 @@ const cached: MongooseCache = globalThis._mongooseCache ?? {
 
 globalThis._mongooseCache = cached;
 
+function getCleanMongoUri(): string {
+  const raw = process.env.MONGODB_URI ?? "";
+  return raw.trim().replace(/^["']|["']$/g, "");
+}
+
 export function isMongoConfigured(): boolean {
-  const uri = process.env.MONGODB_URI;
+  const uri = getCleanMongoUri();
   if (!uri) return false;
   if (uri.includes("<username>") || uri.includes("<password>") || uri.includes("<cluster")) {
     return false;
@@ -26,14 +31,14 @@ export function isMongoConfigured(): boolean {
 }
 
 export async function connectDB(): Promise<typeof mongoose> {
-  const uri = process.env.MONGODB_URI;
+  const uri = getCleanMongoUri();
   if (!uri || !isMongoConfigured()) {
     throw new Error(
-      "MONGODB_URI is not configured. Please add your MongoDB Atlas connection string to .env.local."
+      "MONGODB_URI is not configured. Please set a valid MongoDB Atlas connection string."
     );
   }
 
-  if (cached.conn) {
+  if (cached.conn && cached.conn.connection.readyState === 1) {
     return cached.conn;
   }
 
@@ -50,6 +55,7 @@ export async function connectDB(): Promise<typeof mongoose> {
     cached.conn = await cached.promise;
   } catch (err) {
     cached.promise = null;
+    cached.conn = null;
     throw err;
   }
 

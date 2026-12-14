@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB, isMongoConfigured } from "@/lib/db";
 import { getModelStatus } from "@/lib/inference";
+import { logServerError } from "@/lib/safe-log";
 
 export async function GET() {
   const model = getModelStatus();
@@ -28,7 +29,8 @@ export async function GET() {
       modelAvailable: model.available,
       inferenceMode: model.mode,
     });
-  } catch {
+  } catch (err) {
+    logServerError("api/health", err);
     return NextResponse.json(
       {
         status: "error",

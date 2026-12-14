@@ -5,6 +5,7 @@ import { hashPassword } from "@/lib/auth";
 import { createSessionToken, getSessionCookieOptions } from "@/lib/session";
 import { formatZodError, registerSchema } from "@/lib/validations";
 import { consumeRegisterRateLimit } from "@/lib/rate-limit";
+import { logServerError } from "@/lib/safe-log";
 
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -96,6 +97,7 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
+    logServerError("api/auth/register", err);
     return NextResponse.json(
       { error: "Registration failed. Please try again." },
       { status: 500 }

@@ -10,9 +10,9 @@ export interface SessionPayload {
 }
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET;
+  const secret = (process.env.AUTH_SECRET ?? "").trim().replace(/^["']|["']$/g, "");
   if (!secret || secret.length < 16) {
-    throw new Error("AUTH_SECRET must be set in .env.local (at least 16 characters).");
+    throw new Error("AUTH_SECRET must be set (at least 16 characters).");
   }
   return new TextEncoder().encode(secret);
 }
