@@ -15,12 +15,20 @@ interface SettingsState {
   showEducationalTips: boolean;
 }
 
+interface UsageState {
+  used: number;
+  limit: number;
+  remaining: number;
+  date: string;
+}
+
 export function SettingsClient() {
   const router = useRouter();
   const [settings, setSettings] = useState<SettingsState>({
     emailNotices: true,
     showEducationalTips: true,
   });
+  const [usage, setUsage] = useState<UsageState | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -28,15 +36,17 @@ export function SettingsClient() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/profile")
-      .then(async (res) => {
+    Promise.all([
+      fetch("/api/profile").then(async (res) => {
         if (!res.ok) throw new Error("Unable to load settings.");
         return res.json() as Promise<{ user: { settings: SettingsState } }>;
-      })
-      .then((data) => {
-        if (active && data.user?.settings) {
-          setSettings(data.user.settings);
-        }
+      }),
+      fetch("/api/usage").then((res) => (res.ok ? (res.json() as Promise<UsageState>) : null)),
+    ])
+      .then(([profileData, usageData]) => {
+        if (!active) return;
+        if (profileData.user?.settings) setSettings(profileData.user.settings);
+        if (usageData) setUsage(usageData);
       })
       .catch((e) => {
         if (active) setError(e instanceof Error ? e.message : "Unable to load settings.");
@@ -136,10 +146,17 @@ export function SettingsClient() {
           <Card>
             <CardHeader>
               <CardTitle className="text-navy">Daily prediction limit</CardTitle>
-              <CardDescription>Each account has a daily allowance once AI inference is enabled (Phase 5–6).</CardDescription>
+              <CardDescription>Each account receives a daily allowance to ensure fair usage.</CardDescription>
             </CardHeader>
             <CardContent className="text-sm text-slate-700">
-              AI predictions are currently disabled until the trained EfficientNetB0 model is integrated.
+              {usage ? (
+                <p>
+                  Used <strong>{usage.used}</strong> of <strong>{usage.limit}</strong> predictions today (
+                  <strong>{usage.remaining}</strong> remaining, resets daily at 00:00 UTC).
+                </p>
+              ) : (
+                <p>Daily usage allowance is active (default 10 predictions per UTC day).</p>
+              )}
             </CardContent>
           </Card>
 

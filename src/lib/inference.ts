@@ -351,6 +351,57 @@ async function getOnnxSession(modelPath: string) {
   }
 }
 
+/**
+ * Exact TensorFlow 2 `tf.image.resize(..., method="bilinear", antialias=False)` implementation
+ * (half-pixel centers, no antialiasing) so Node.js ONNX inference matches Colab training bit-for-bit.
+ */
+function resizeBilinearTfParity(
+  src: Buffer,
+  inW: number,
+  inH: number,
+  outW: number,
+  outH: number,
+  scaleToUnit: boolean
+): Float32Array {
+  const out = new Float32Array(outW * outH * 3);
+  const scaleY = inH / outH;
+  const scaleX = inW / outW;
+
+  for (let y = 0; y < outH; y++) {
+    let sy = (y + 0.5) * scaleY - 0.5;
+    if (sy < 0) sy = 0;
+    else if (sy > inH - 1) sy = inH - 1;
+    const y0 = Math.floor(sy);
+    const y1 = Math.min(y0 + 1, inH - 1);
+    const dy = sy - y0;
+    const wy0 = 1 - dy;
+
+    for (let x = 0; x < outW; x++) {
+      let sx = (x + 0.5) * scaleX - 0.5;
+      if (sx < 0) sx = 0;
+      else if (sx > inW - 1) sx = inW - 1;
+      const x0 = Math.floor(sx);
+      const x1 = Math.min(x0 + 1, inW - 1);
+      const dx = sx - x0;
+      const wx0 = 1 - dx;
+
+      const idx00 = (y0 * inW + x0) * 3;
+      const idx01 = (y0 * inW + x1) * 3;
+      const idx10 = (y1 * inW + x0) * 3;
+      const idx11 = (y1 * inW + x1) * 3;
+      const outIdx = (y * outW + x) * 3;
+
+      for (let c = 0; c < 3; c++) {
+        const top = src[idx00 + c] * wx0 + src[idx01 + c] * dx;
+        const bot = src[idx10 + c] * wx0 + src[idx11 + c] * dx;
+        const val = top * wy0 + bot * dy;
+        out[outIdx + c] = scaleToUnit ? val / 255 : val;
+      }
+    }
+  }
+  return out;
+}
+
 export async function runRealInference(imageBuffer: Buffer): Promise<InferenceOutput> {
   const status = getModelStatus();
   if (!status.available) {
@@ -385,20 +436,23 @@ export async function runRealInference(imageBuffer: Buffer): Promise<InferenceOu
   const height = spec.inputShape[1] || 224;
   const width = spec.inputShape[2] || 224;
 
-  // Matches Colab preprocessing: RGB, bilinear resize to 224x224, float32 in [0, 255]
-  // No manual /255 rescaling because EfficientNetB0 has built-in Rescaling/Normalization layers.
-  const rawRgb = await sharp(imageBuffer)
+  // Decode full-res RGB pixels, then apply exact TensorFlow bilinear resize (half-pixel centers,
+  // antialias=False) to match Colab `tf.image.resize(..., method="bilinear")` bit-for-bit.
+  const { data: decodedRgb, info } = await sharp(imageBuffer)
     .removeAlpha()
     .toColorspace("srgb")
-    .resize(width, height, { fit: "fill", kernel: sharp.kernel.linear })
     .raw()
-    .toBuffer();
+    .toBuffer({ resolveWithObject: true });
 
-  const floatData = new Float32Array(rawRgb.length);
   const scaleToUnit = spec.pixelRange[1] === 1;
-  for (let i = 0; i < rawRgb.length; i++) {
-    floatData[i] = scaleToUnit ? rawRgb[i] / 255 : rawRgb[i];
-  }
+  const floatData = resizeBilinearTfParity(
+    decodedRgb,
+    info.width,
+    info.height,
+    width,
+    height,
+    scaleToUnit
+  );
 
   const inputName = session.inputNames[0] ?? spec.inputName;
   const outputName = session.outputNames[0] ?? spec.outputName;

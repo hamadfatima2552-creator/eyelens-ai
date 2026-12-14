@@ -86,7 +86,7 @@ export function DashboardClient() {
           <StatCard
             label="Completed analyses"
             value={String(stats?.completedAnalyses ?? 0)}
-            hint={stats?.completedAnalyses ? "Graded by the trained model" : "Awaiting the trained model"}
+            hint={stats?.completedAnalyses ? "Conclusive EfficientNetB0 grades" : "No conclusive analyses yet"}
             icon={CheckCircle2}
           />
           <StatCard

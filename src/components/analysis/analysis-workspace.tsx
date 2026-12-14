@@ -39,6 +39,7 @@ export function AnalysisWorkspace() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [title, setTitle] = useState("");
+  const lastAutoTitleRef = useRef<string>("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -84,6 +85,14 @@ export function AnalysisWorkspace() {
     setResult(null);
     setFile(f);
     setPreviewUrl(URL.createObjectURL(f));
+    const suggested = f.name.replace(/\.[^.]+$/, "").slice(0, 120);
+    setTitle((prev) => {
+      if (!prev.trim() || prev === lastAutoTitleRef.current) {
+        lastAutoTitleRef.current = suggested;
+        return suggested;
+      }
+      return prev;
+    });
   }, []);
 
   function clearFile() {
@@ -91,6 +100,8 @@ export function AnalysisWorkspace() {
     setPreviewUrl(null);
     setResult(null);
     setError(null);
+    setTitle((prev) => (prev === lastAutoTitleRef.current ? "" : prev));
+    lastAutoTitleRef.current = "";
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -294,6 +305,17 @@ export function AnalysisWorkspace() {
               />
               I confirm this is a public or de-identified retinal fundus image with no personal information.
             </label>
+
+            {loading && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center gap-3 rounded-lg border border-teal/30 bg-teal-light/40 px-4 py-3 text-sm text-navy"
+              >
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-teal-dark" aria-hidden />
+                <span>Validating retinal fundus image and running EfficientNetB0 ONNX inference…</span>
+              </div>
+            )}
 
             <Button
               type="button"

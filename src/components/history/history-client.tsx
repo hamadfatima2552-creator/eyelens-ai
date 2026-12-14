@@ -226,7 +226,7 @@ export function HistoryClient() {
             <EmptyState
               icon={History}
               title="No scan records found"
-              description="Your saved analyses will appear here once created. AI classification unlocks when the trained model is integrated."
+              description="Run an analysis on the New Analysis page to record, annotate and review your retinal fundus scans here."
               action={
                 <Link href="/analysis/new" className={cn(buttonVariants(), "h-10 gap-2 bg-teal px-4 text-white hover:bg-teal-dark")}>
                   <Plus className="h-4 w-4" aria-hidden /> New Analysis

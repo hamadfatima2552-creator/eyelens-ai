@@ -147,8 +147,8 @@ export default function Home() {
           ))}
         </ol>
         <p className="mt-6 rounded-lg bg-slate-100 p-4 text-sm text-slate-700">
-          <strong>Status:</strong> the trained model is not yet connected, so image analysis is currently disabled.
-          Results will only ever come from the real trained model.
+          <strong>Model status:</strong> powered by our custom-trained EfficientNetB0 ONNX model (trained on the
+          public IDRiD dataset). Results are strictly for academic demonstration and never a clinical diagnosis.
         </p>
       </section>
 
@@ -176,8 +176,8 @@ export default function Home() {
       <section className="bg-navy text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center">
           <div>
-            <h2 className="text-2xl font-bold">Ready to explore the interface?</h2>
-            <p className="mt-1 text-slate-300">Preview the analysis workflow. Prediction unlocks once the trained model is integrated.</p>
+            <h2 className="text-2xl font-bold">Ready to try retinal fundus grading?</h2>
+            <p className="mt-1 text-slate-300">Log in and upload a public, de-identified retinal fundus image to run live EfficientNetB0 inference.</p>
           </div>
           <Link href="/analysis/new" className={cn(buttonVariants(), "h-12 gap-2 bg-teal px-6 text-base text-white hover:bg-teal-dark")}>
             Start Analysis <ArrowRight className="h-4 w-4" aria-hidden />
