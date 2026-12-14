@@ -27,7 +27,7 @@ Known limitations to document honestly: IDRiD is small (~516 images), so results
 | 4 | Model training (Colab) | IDRiD prep, EfficientNetB0 training, evaluation, ONNX export (`ml/notebooks/EyeLens_DR_EfficientNetB0_IDRiD.ipynb`) | **Done** |
 | 5 | Model integration | ONNX Runtime in Node, fundus validation, real predictions, real Model Performance page & graphs | **Done** |
 | 6 | Prediction workflow & dashboard | Upload/preview, result UI, low-confidence handling, scan CRUD, detail view, search/filter, charts, report, feedback, daily limits | **Done** |
-| 7 | Security, testing, performance | Validation, rate limiting, tests, audits | Pending |
+| 7 | Security, testing, performance | Security headers, registration/login rate limiting, `no-store` API cache policy, automated `npm test` suite | **Done** |
 | 8 | Deployment | GitHub + Vercel | Pending |
 | 9 | Documentation & submission | Final report, user guide, demo | Pending |
 

@@ -4,8 +4,23 @@ import { User } from "@/models/User";
 import { hashPassword } from "@/lib/auth";
 import { createSessionToken, getSessionCookieOptions } from "@/lib/session";
 import { formatZodError, registerSchema } from "@/lib/validations";
+import { consumeRegisterRateLimit } from "@/lib/rate-limit";
+
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() ?? "unknown";
+  return request.headers.get("x-real-ip") ?? "unknown";
+}
 
 export async function POST(request: Request) {
+  const rate = consumeRegisterRateLimit(getClientIp(request));
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many registration attempts from this network. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   if (!isMongoConfigured()) {
     return NextResponse.json(
       { error: "Database is not configured yet. Please set MONGODB_URI in .env.local." },
