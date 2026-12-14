@@ -124,16 +124,28 @@ export function DashboardClient() {
             ) : stats && stats.recentScans.length > 0 ? (
               <ul className="divide-y">
                 {stats.recentScans.map((scan) => (
-                  <li key={scan.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-navy">{scan.title}</p>
-                      <p className="text-xs text-slate-500">
-                        {new Date(scan.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <Badge variant="secondary" className="shrink-0 capitalize">
-                      {scan.predictedGrade !== null ? `Grade ${scan.predictedGrade}` : scan.status}
-                    </Badge>
+                  <li key={scan.id} className="py-3 first:pt-0 last:pb-0">
+                    <Link
+                      href={`/history/${scan.id}`}
+                      className="flex items-center justify-between gap-3 rounded-lg transition hover:bg-slate-50"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-navy hover:underline">{scan.title}</p>
+                        <p className="text-xs text-slate-500">
+                          {new Date(scan.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                      <Badge
+                        variant={scan.status === "inconclusive" ? "destructive" : "secondary"}
+                        className="shrink-0 capitalize"
+                      >
+                        {scan.status === "inconclusive"
+                          ? "Inconclusive"
+                          : scan.predictedGrade !== null
+                            ? `Grade ${scan.predictedGrade}`
+                            : scan.status}
+                      </Badge>
+                    </Link>
                   </li>
                 ))}
               </ul>

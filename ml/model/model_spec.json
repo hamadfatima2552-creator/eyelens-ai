@@ -1,0 +1,31 @@
+{
+  "modelName": "eyelens_dr_efficientnetb0",
+  "modelVersion": "1.0.0",
+  "architecture": "EfficientNetB0 (ImageNet transfer learning)",
+  "dataset": "IDRiD Disease Grading (public, de-identified)",
+  "inputName": "fundus_image",
+  "outputName": "dr_grade_probs",
+  "inputShape": [
+    1,
+    224,
+    224,
+    3
+  ],
+  "layout": "NHWC",
+  "dtype": "float32",
+  "colorSpace": "RGB",
+  "pixelRange": [
+    0,
+    255
+  ],
+  "resizeMethod": "bilinear",
+  "numClasses": 5,
+  "classNames": [
+    "Grade 0: No Diabetic Retinopathy",
+    "Grade 1: Mild Non-Proliferative DR",
+    "Grade 2: Moderate Non-Proliferative DR",
+    "Grade 3: Severe Non-Proliferative DR",
+    "Grade 4: Proliferative DR"
+  ],
+  "lowConfidenceThreshold": 0.55
+}

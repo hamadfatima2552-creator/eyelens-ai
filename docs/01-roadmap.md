@@ -24,9 +24,9 @@ Known limitations to document honestly: IDRiD is small (~516 images), so results
 | 1 | Planning & setup | Next.js + TS + Tailwind + ESLint, folder structure, landing page, docs, `.env.example`, Git | **Done** |
 | 2 | Landing page & UI components | shadcn/ui, polished landing, privacy & disclaimer pages, app layouts | **Done** |
 | 3 | Auth & database | Signed HTTP-only cookie auth, bcryptjs, Zod, rate limiting, MongoDB Atlas (`eyelens`), protected routes, CRUD APIs | **Done** |
-| 4 | Model training (Colab) | IDRiD prep, EfficientNetB0 training, evaluation, ONNX export (`ml/notebooks/EyeLens_DR_EfficientNetB0_IDRiD.ipynb`) | **In Progress** |
-| 5 | Model integration | ONNX Runtime in Node (or separate Python API if Vercel limits apply) | Pending |
-| 6 | Prediction workflow & dashboard | Upload/preview, result UI, low-confidence handling, scan CRUD, search/filter, charts, report, feedback, daily limits | Pending |
+| 4 | Model training (Colab) | IDRiD prep, EfficientNetB0 training, evaluation, ONNX export (`ml/notebooks/EyeLens_DR_EfficientNetB0_IDRiD.ipynb`) | **Done** |
+| 5 | Model integration | ONNX Runtime in Node, fundus validation, real predictions, real Model Performance page & graphs | **Done** |
+| 6 | Prediction workflow & dashboard | Upload/preview, result UI, low-confidence handling, scan CRUD, detail view, search/filter, charts, report, feedback, daily limits | **Done** |
 | 7 | Security, testing, performance | Validation, rate limiting, tests, audits | Pending |
 | 8 | Deployment | GitHub + Vercel | Pending |
 | 9 | Documentation & submission | Final report, user guide, demo | Pending |

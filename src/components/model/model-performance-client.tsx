@@ -49,6 +49,34 @@ const PENDING_SECTIONS: { title: string; desc: string; icon: LucideIcon }[] = [
   { title: "Dataset distribution", desc: "Number of images per grade in the train, validation and test splits.", icon: Layers },
 ];
 
+const EXPORTED_FIGURES = [
+  {
+    src: "/images/model-evaluation/training_curves.png",
+    title: "Exported Training & Validation Curves",
+    caption: "Recorded across Stage 1 (feature extraction) and Stage 2 (fine-tuning) in Google Colab.",
+  },
+  {
+    src: "/images/model-evaluation/confusion_matrix.png",
+    title: "Exported Confusion Matrix (IDRiD Test Set)",
+    caption: "True vs. predicted grades on the 103 untouched IDRiD official test images.",
+  },
+  {
+    src: "/images/model-evaluation/roc_curves.png",
+    title: "Exported One-vs-Rest ROC Curves",
+    caption: "Per-grade ROC curves and AUC values on the held-out IDRiD test set.",
+  },
+  {
+    src: "/images/model-evaluation/dataset_distribution.png",
+    title: "Exported IDRiD Dataset Distribution",
+    caption: "Image counts per grade across Train (330), Validation (83) and Test (103) splits.",
+  },
+  {
+    src: "/images/model-evaluation/sample_predictions.png",
+    title: "Exported Held-Out Test Sample Predictions",
+    caption: "Sample predictions on public de-identified IDRiD test images (model confidence is not disease probability).",
+  },
+];
+
 function pct(val: number | null | undefined): string {
   if (typeof val !== "number") return "N/A";
   return `${(val * 100).toFixed(1)}%`;
@@ -99,7 +127,7 @@ export function ModelPerformanceClient() {
     <>
       <PageHeader
         title="Model Performance"
-        description="Genuine evaluation of the custom-trained EfficientNetB0 diabetic retinopathy model."
+        description="Verified evaluation of the custom-trained EfficientNetB0 diabetic retinopathy model on the held-out IDRiD test set."
       />
 
       {loading ? (
@@ -115,7 +143,7 @@ export function ModelPerformanceClient() {
             <AlertDescription>
               Run the Phase 4 Google Colab notebook and place <code>evaluation_metrics.json</code> inside{" "}
               <code>ml/model/</code>. Metrics and charts will appear here automatically from genuine held-out test
-              results — no values are fabricated.
+              results.
             </AlertDescription>
           </Alert>
 
@@ -139,14 +167,27 @@ export function ModelPerformanceClient() {
         </>
       ) : (
         <div className="space-y-6">
+          <Alert>
+            <Info className="h-4 w-4" aria-hidden />
+            <AlertTitle>Academic prototype evaluation (not clinically validated)</AlertTitle>
+            <AlertDescription>
+              All values below are loaded directly from <code>evaluation_metrics.json</code> evaluated on the untouched
+              103-image official IDRiD testing set. Because IDRiD is small and imbalanced (for example, Grade 1 has only
+              16 training and 5 test images), per-class performance varies substantially.
+            </AlertDescription>
+          </Alert>
+
           {/* Summary test metrics */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Test Accuracy", pct(metrics.testMetrics.accuracy)],
+              ["Quadratic Weighted Kappa", metrics.testMetrics.quadraticWeightedKappa.toFixed(4)],
+              ["Macro ROC-AUC", metrics.testMetrics.macroRocAuc?.toFixed(4) ?? "N/A"],
+              ["Weighted F1-Score", pct(metrics.testMetrics.weightedF1)],
               ["Macro Precision", pct(metrics.testMetrics.macroPrecision)],
               ["Macro Recall", pct(metrics.testMetrics.macroRecall)],
               ["Macro F1-Score", pct(metrics.testMetrics.macroF1)],
-              ["Quadratic Kappa", metrics.testMetrics.quadraticWeightedKappa.toFixed(3)],
+              ["Held-Out Test Images", "103 (IDRiD)"],
             ].map(([label, val]) => (
               <Card key={label}>
                 <CardContent className="pt-6">
@@ -157,12 +198,12 @@ export function ModelPerformanceClient() {
             ))}
           </div>
 
-          {/* Accuracy & Loss curves */}
+          {/* Interactive Accuracy & Loss curves */}
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="text-navy">Training &amp; validation accuracy</CardTitle>
-                <CardDescription>Per-epoch accuracy (%)</CardDescription>
+                <CardDescription>Per-epoch accuracy (%) across {historyData.length} epochs</CardDescription>
               </CardHeader>
               <CardContent className="h-64">
                 <ResponsiveContainer>
@@ -200,12 +241,14 @@ export function ModelPerformanceClient() {
             </Card>
           </div>
 
-          {/* Per-class Precision / Recall / F1 / ROC-AUC */}
+          {/* Per-class Precision / Recall / F1 / Sensitivity / Specificity / ROC-AUC */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-navy">Per-class metrics &amp; ROC-AUC (IDRiD held-out test set)</CardTitle>
+              <CardTitle className="text-navy">
+                Per-class metrics, sensitivity, specificity &amp; ROC-AUC (IDRiD Test Set)
+              </CardTitle>
               <CardDescription>
-                Macro ROC-AUC: {metrics.testMetrics.macroRocAuc?.toFixed(3) ?? "N/A"}
+                Macro ROC-AUC: {metrics.testMetrics.macroRocAuc?.toFixed(4) ?? "N/A"}
               </CardDescription>
             </CardHeader>
             <CardContent className="overflow-x-auto">
@@ -216,6 +259,8 @@ export function ModelPerformanceClient() {
                     <th className="py-2 pr-4">Precision</th>
                     <th className="py-2 pr-4">Recall</th>
                     <th className="py-2 pr-4">F1-Score</th>
+                    <th className="py-2 pr-4">Sensitivity</th>
+                    <th className="py-2 pr-4">Specificity</th>
                     <th className="py-2 pr-4">ROC-AUC</th>
                     <th className="py-2">Support</th>
                   </tr>
@@ -230,7 +275,9 @@ export function ModelPerformanceClient() {
                         <td className="py-2.5 pr-4">{pct(row?.precision)}</td>
                         <td className="py-2.5 pr-4">{pct(row?.recall)}</td>
                         <td className="py-2.5 pr-4">{pct(row?.f1)}</td>
-                        <td className="py-2.5 pr-4">{typeof auc === "number" ? auc.toFixed(3) : "N/A"}</td>
+                        <td className="py-2.5 pr-4">{pct(row?.sensitivity ?? row?.recall)}</td>
+                        <td className="py-2.5 pr-4">{pct(row?.specificity)}</td>
+                        <td className="py-2.5 pr-4">{typeof auc === "number" ? auc.toFixed(4) : "N/A"}</td>
                         <td className="py-2.5">{row?.support ?? 0}</td>
                       </tr>
                     );
@@ -240,7 +287,7 @@ export function ModelPerformanceClient() {
             </CardContent>
           </Card>
 
-          {/* Confusion Matrix & Dataset Distribution */}
+          {/* Interactive Confusion Matrix & Dataset Distribution */}
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
@@ -301,6 +348,33 @@ export function ModelPerformanceClient() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Exported Colab Evaluation Figures */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-navy">Exported Colab Evaluation Graphs &amp; Sample Predictions</CardTitle>
+              <CardDescription>
+                Original PNG figures generated directly during Google Colab evaluation on the official IDRiD test set.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6 md:grid-cols-2">
+              {EXPORTED_FIGURES.map((fig) => (
+                <figure key={fig.src} className="overflow-hidden rounded-xl border bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static exported figure */}
+                  <img
+                    src={fig.src}
+                    alt={fig.title}
+                    className="h-auto w-full rounded-lg object-contain"
+                    loading="lazy"
+                  />
+                  <figcaption className="mt-2 px-1">
+                    <p className="text-sm font-semibold text-navy">{fig.title}</p>
+                    <p className="text-xs text-slate-600">{fig.caption}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </CardContent>
+          </Card>
         </div>
       )}
 
@@ -310,7 +384,9 @@ export function ModelPerformanceClient() {
             <Network className="h-5 w-5 text-teal-dark" aria-hidden /> Model architecture
           </CardTitle>
           <CardDescription>
-            {spec ? `Loaded specification (${spec.modelName} v${spec.modelVersion})` : "Planned design (to be confirmed after training)."}
+            {spec
+              ? `Loaded specification (${spec.modelName} v${spec.modelVersion})`
+              : "Planned design (to be confirmed after training)."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -319,9 +395,17 @@ export function ModelPerformanceClient() {
               ["Backbone", spec?.architecture ?? "EfficientNetB0 (transfer learning)"],
               ["Task", "5-class diabetic retinopathy grading (grades 0–4)"],
               ["Training data", spec?.dataset ?? "IDRiD (public, de-identified)"],
-              ["Framework", "TensorFlow / Keras in Google Colab → ONNX Runtime"],
-              ["Input specification", spec ? `${spec.inputShape.join("×")} ${spec.colorSpace} ${spec.dtype} [${spec.pixelRange.join(", ")}]` : "224×224 RGB float32 [0, 255] (planned)"],
-              ["Low-confidence threshold", spec ? `${(spec.lowConfidenceThreshold * 100).toFixed(0)}%` : "55% (planned)"],
+              ["Framework", "TensorFlow / Keras in Google Colab → ONNX Runtime (Node.js)"],
+              [
+                "Input specification",
+                spec
+                  ? `${spec.inputShape.join("×")} ${spec.colorSpace} ${spec.dtype} [${spec.pixelRange.join(", ")}]`
+                  : "224×224 RGB float32 [0, 255]",
+              ],
+              [
+                "Low-confidence threshold",
+                spec ? `${(spec.lowConfidenceThreshold * 100).toFixed(0)}%` : "55%",
+              ],
             ].map(([k, v]) => (
               <div key={k} className="rounded-lg bg-slate-50 p-4">
                 <dt className="font-medium text-navy">{k}</dt>

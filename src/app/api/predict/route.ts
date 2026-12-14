@@ -8,6 +8,7 @@ import {
   getModelStatus,
   ModelNotReadyError,
   runRealInference,
+  validateFundusImage,
 } from "@/lib/inference";
 import { getUserUsageToday, incrementUserUsageToday } from "@/lib/usage";
 import { DISCLAIMER_SHORT } from "@/lib/constants";
@@ -24,12 +25,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Strictly block prediction when no real trained model is installed
   if (!getModelStatus().available) {
     return NextResponse.json(
       {
         error:
-          "AI prediction is disabled because the trained EfficientNetB0 model is not installed yet. Complete Phase 4 in Google Colab and place eyelens_dr_efficientnetb0.onnx inside ml/model/.",
+          "AI prediction is disabled because the trained EfficientNetB0 model is not installed yet.",
       },
       { status: 503 }
     );
@@ -77,8 +77,18 @@ export async function POST(request: Request) {
       );
     }
 
+    // Server-side corruption, dimension, quality and fundus-image validation
+    const fundusCheck = await validateFundusImage(buffer);
+    if (!fundusCheck.valid) {
+      return NextResponse.json(
+        { error: fundusCheck.reason ?? "Uploaded image failed retinal fundus validation." },
+        { status: 400 }
+      );
+    }
+
     const inference = await runRealInference(buffer);
 
+    // Note: Original uploaded image bytes are NOT retained on disk or in MongoDB.
     await connectDB();
     const title =
       typeof rawTitle === "string" && rawTitle.trim().length > 0
@@ -115,6 +125,7 @@ export async function POST(request: Request) {
       topConfidence: inference.topConfidence,
       isLowConfidence: inference.isLowConfidence,
       modelVersion: inference.modelInfo.version,
+      analyzedAt: scan.createdAt.toISOString(),
       usage: updatedUsage,
       disclaimer: DISCLAIMER_SHORT,
     });

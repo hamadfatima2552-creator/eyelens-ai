@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import type { DrGrade } from "@/types/analysis";
 
 export interface ModelSpec {
@@ -45,7 +45,14 @@ export interface EvaluationMetrics {
     rocAucPerClass: Record<string, number | null>;
     perClass: Record<
       string,
-      { precision: number; recall: number; f1: number; support: number }
+      {
+        precision: number;
+        recall: number;
+        f1: number;
+        sensitivity?: number;
+        specificity?: number;
+        support: number;
+      }
     >;
     confusionMatrix: number[][];
   };
@@ -62,6 +69,13 @@ export interface InferenceOutput {
     version: string;
     threshold: number;
   };
+}
+
+export interface FundusValidationResult {
+  valid: boolean;
+  reason?: string;
+  width?: number;
+  height?: number;
 }
 
 export class ModelNotReadyError extends Error {
@@ -86,10 +100,10 @@ const DEFAULT_SPEC: ModelSpec = {
   resizeMethod: "bilinear",
   numClasses: 5,
   classNames: [
-    "Grade 0: No DR",
-    "Grade 1: Mild DR",
-    "Grade 2: Moderate DR",
-    "Grade 3: Severe DR",
+    "Grade 0: No Diabetic Retinopathy",
+    "Grade 1: Mild Non-Proliferative DR",
+    "Grade 2: Moderate Non-Proliferative DR",
+    "Grade 3: Severe Non-Proliferative DR",
     "Grade 4: Proliferative DR",
   ],
   lowConfidenceThreshold: 0.55,
@@ -168,21 +182,156 @@ export function detectImageMimeFromBytes(buf: Buffer): "image/jpeg" | "image/png
   return null;
 }
 
+/**
+ * Server-side corruption, dimension, color-channel, quality, and retinal-fundus heuristic validation.
+ * Rejects corrupt files, tiny images, grayscale images, blank/low-contrast images,
+ * and ordinary non-fundus photographs (e.g. external eye photos, documents, screenshots).
+ */
+export async function validateFundusImage(buf: Buffer): Promise<FundusValidationResult> {
+  let meta: Metadata;
+  try {
+    meta = await sharp(buf).metadata();
+  } catch {
+    return { valid: false, reason: "The image file appears to be corrupted or unreadable." };
+  }
+
+  const width = meta.width ?? 0;
+  const height = meta.height ?? 0;
+  const channels = meta.channels ?? 0;
+
+  if (width < 224 || height < 224) {
+    return {
+      valid: false,
+      reason: `Image resolution (${width}×${height}) is too small. Please upload a retinal fundus image of at least 224×224 pixels.`,
+    };
+  }
+  if (width > 12000 || height > 12000) {
+    return {
+      valid: false,
+      reason: "Image dimensions exceed the maximum supported size (12000×12000).",
+    };
+  }
+  if (channels < 3) {
+    return {
+      valid: false,
+      reason: "Only color (RGB) retinal fundus photographs are supported. Grayscale images cannot be graded.",
+    };
+  }
+
+  // Downsample to 64x64 RGB to evaluate retinal fundus geometry, color signature and image quality
+  const S = 64;
+  let raw: Buffer;
+  try {
+    raw = await sharp(buf)
+      .removeAlpha()
+      .toColorspace("srgb")
+      .resize(S, S, { fit: "fill" })
+      .raw()
+      .toBuffer();
+  } catch {
+    return { valid: false, reason: "Unable to decode pixel data from this image." };
+  }
+
+  let cornerSum = 0;
+  let cornerCount = 0;
+  let centerSum = 0;
+  let centerCount = 0;
+  let fgR = 0;
+  let fgG = 0;
+  let fgB = 0;
+  let fgCount = 0;
+  let lumaSum = 0;
+  let lumaSqSum = 0;
+  const totalPixels = S * S;
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const idx = (y * S + x) * 3;
+      const r = raw[idx];
+      const g = raw[idx + 1];
+      const b = raw[idx + 2];
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+
+      lumaSum += luma;
+      lumaSqSum += luma * luma;
+
+      const isCorner = (x < 6 || x >= S - 6) && (y < 6 || y >= S - 6);
+      if (isCorner) {
+        cornerSum += luma;
+        cornerCount++;
+      }
+
+      const isCenter = x >= 16 && x < S - 16 && y >= 16 && y < S - 16;
+      if (isCenter) {
+        centerSum += luma;
+        centerCount++;
+      }
+
+      if (luma > 25) {
+        fgR += r;
+        fgG += g;
+        fgB += b;
+        fgCount++;
+      }
+    }
+  }
+
+  const meanLuma = lumaSum / totalPixels;
+  const lumaVariance = Math.max(0, lumaSqSum / totalPixels - meanLuma * meanLuma);
+  const lumaStd = Math.sqrt(lumaVariance);
+
+  if (lumaStd < 12) {
+    return {
+      valid: false,
+      reason: "Image quality check failed: image has insufficient contrast or appears blank.",
+    };
+  }
+
+  const cornerLuma = cornerCount > 0 ? cornerSum / cornerCount : 255;
+  const centerLuma = centerCount > 0 ? centerSum / centerCount : 0;
+  const fgRatio = fgCount / totalPixels;
+
+  if (fgRatio < 0.2 || fgCount === 0) {
+    return {
+      valid: false,
+      reason: "Image is too dark to contain a readable retinal fundus field.",
+    };
+  }
+
+  const meanR = fgR / fgCount;
+  const meanG = fgG / fgCount;
+  const meanB = fgB / fgCount;
+
+  // Color retinal fundus photographs have dark outer corners, a brighter central disc,
+  // and a characteristic warm red/orange retinal hue (R > G and R > B).
+  const hasDarkCorners = cornerLuma < 45 && centerLuma > cornerLuma + 25;
+  const hasRetinalHue = meanR >= 55 && meanR > meanG * 1.15 && meanR > meanB * 1.35;
+
+  if (!hasDarkCorners || !hasRetinalHue) {
+    return {
+      valid: false,
+      reason:
+        "This image does not appear to be a color retinal fundus photograph (ordinary eye photos, screenshots and non-fundus images are not supported).",
+    };
+  }
+
+  return { valid: true, width, height };
+}
+
 function normalizeToProbabilities(raw: ArrayLike<number>): [number, number, number, number, number] {
   const arr = Array.from({ length: 5 }, (_, i) => Number(raw[i] ?? 0));
   const sum = arr.reduce((a, b) => a + b, 0);
   const allNonNeg = arr.every((v) => v >= 0 && v <= 1.0001);
+  // Avoid duplicate softmax if the model already outputs valid softmax probabilities
   if (allNonNeg && Math.abs(sum - 1) < 0.02) {
     return arr as [number, number, number, number, number];
   }
-  // Apply numerically stable softmax if model outputs raw logits
   const maxVal = Math.max(...arr);
   const exps = arr.map((v) => Math.exp(v - maxVal));
   const expSum = exps.reduce((a, b) => a + b, 0) || 1;
   return exps.map((v) => v / expSum) as [number, number, number, number, number];
 }
 
-// Cache the ONNX InferenceSession across invocations
 declare global {
   var _onnxSessionPromise: Promise<import("onnxruntime-node").InferenceSession> | undefined;
 }
@@ -206,7 +355,7 @@ export async function runRealInference(imageBuffer: Buffer): Promise<InferenceOu
   const status = getModelStatus();
   if (!status.available) {
     throw new ModelNotReadyError(
-      "The trained EfficientNetB0 model has not been installed yet. Complete Phase 4 in Google Colab and place eyelens_dr_efficientnetb0.onnx inside ml/model/."
+      "The trained EfficientNetB0 model has not been installed yet. Place eyelens_dr_efficientnetb0.onnx inside ml/model/."
     );
   }
 
@@ -236,7 +385,8 @@ export async function runRealInference(imageBuffer: Buffer): Promise<InferenceOu
   const height = spec.inputShape[1] || 224;
   const width = spec.inputShape[2] || 224;
 
-  // Exact match to Colab: RGB, bilinear resize to 224x224, float32 in [0, 255]
+  // Matches Colab preprocessing: RGB, bilinear resize to 224x224, float32 in [0, 255]
+  // No manual /255 rescaling because EfficientNetB0 has built-in Rescaling/Normalization layers.
   const rawRgb = await sharp(imageBuffer)
     .removeAlpha()
     .toColorspace("srgb")

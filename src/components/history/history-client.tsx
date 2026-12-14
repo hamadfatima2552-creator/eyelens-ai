@@ -277,11 +277,18 @@ export function HistoryClient() {
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-semibold text-navy">{scan.title}</h3>
-                          <Badge variant="secondary" className="capitalize">
-                            {scan.prediction
-                              ? `Grade ${scan.prediction.predictedGrade}`
-                              : scan.status}
+                          <Link href={`/history/${scan.id}`} className="font-semibold text-navy hover:underline">
+                            {scan.title}
+                          </Link>
+                          <Badge
+                            variant={scan.status === "inconclusive" ? "destructive" : "secondary"}
+                            className="capitalize"
+                          >
+                            {scan.status === "inconclusive"
+                              ? `Inconclusive (Top: Grade ${scan.prediction?.predictedGrade ?? "?"})`
+                              : scan.prediction
+                                ? `Grade ${scan.prediction.predictedGrade} (${(scan.prediction.topConfidence * 100).toFixed(1)}%)`
+                                : scan.status}
                           </Badge>
                         </div>
                         <p className="text-xs text-slate-500">
