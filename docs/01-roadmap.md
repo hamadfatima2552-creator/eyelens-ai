@@ -28,7 +28,7 @@ Known limitations to document honestly: IDRiD is small (~516 images), so results
 | 5 | Model integration | ONNX Runtime in Node, fundus validation, real predictions, real Model Performance page & graphs | **Done** |
 | 6 | Prediction workflow & dashboard | Upload/preview, result UI, low-confidence handling, scan CRUD, detail view, search/filter, charts, report, feedback, daily limits | **Done** |
 | 7 | Security, testing, performance | Security headers, registration/login rate limiting, `no-store` API cache policy, automated `npm test` suite | **Done** |
-| 8 | Deployment | GitHub + Vercel | Pending |
+| 8 | Deployment | Vercel file tracing, Python FastAPI inference fallback (`ml/inference-api/`), GitHub & Vercel deployment guide | **Ready for Push** |
 | 9 | Documentation & submission | Final report, user guide, demo | Pending |
 
 ## Safety principles (apply to every phase)

@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["onnxruntime-node", "sharp"],
+  outputFileTracingIncludes: {
+    "/api/model/status": ["./ml/model/model_spec.json", "./ml/model/evaluation_metrics.json"],
+    "/api/health": ["./ml/model/model_spec.json"],
+    "/api/predict": ["./ml/model/**/*"],
+  },
   async headers() {
     return [
       {
