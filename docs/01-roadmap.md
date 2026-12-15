@@ -28,8 +28,8 @@ Known limitations to document honestly: IDRiD is small (~516 images), so results
 | 5 | Model integration | ONNX Runtime in Node, fundus validation, real predictions, real Model Performance page & graphs | **Done** |
 | 6 | Prediction workflow & dashboard | Upload/preview, result UI, low-confidence handling, scan CRUD, detail view, search/filter, charts, report, feedback, daily limits | **Done** |
 | 7 | Security, testing, performance | Security headers, registration/login rate limiting, `no-store` API cache policy, automated `npm test` suite | **Done** |
-| 8 | Deployment | Vercel file tracing, Python FastAPI inference fallback (`ml/inference-api/`), GitHub & Vercel deployment guide | **Ready for Push** |
-| 9 | Documentation & submission | Final report, user guide, demo | Pending |
+| 8 | Deployment | GitHub private repo + live Vercel Hobby multi-service deployment (`https://eyelens-ai.vercel.app`), verified live MongoDB + remote FastAPI ONNX inference | **Done** |
+| 9 | Documentation & submission | Polished `README.md`, complete academic report (`docs/09-academic-project-report.md`), and 12-slide defense & demo guide (`docs/10-defense-presentation-guide.md`) | **Done** |
 
 ## Safety principles (apply to every phase)
 - Never display simulated predictions, accuracy, or patient data.
