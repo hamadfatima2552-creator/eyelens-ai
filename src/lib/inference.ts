@@ -139,12 +139,21 @@ export function loadEvaluationMetrics(): EvaluationMetrics | null {
   }
 }
 
+function cleanEnv(val: string | undefined): string {
+  return (val ?? "").trim().replace(/^["']|["']$/g, "");
+}
+
 function resolveRemotePredictUrl(): string {
-  if (process.env.INFERENCE_API_URL) {
-    return process.env.INFERENCE_API_URL.trim();
+  // Prefer Vercel's auto-injected internal Service Binding URL first
+  const serviceUrl = cleanEnv(process.env.INFERENCE_SERVICE_URL);
+  if (serviceUrl) {
+    const base = serviceUrl.replace(/\/$/, "");
+    return base.endsWith("/predict") ? base : `${base}/predict`;
   }
-  if (process.env.INFERENCE_SERVICE_URL) {
-    return `${process.env.INFERENCE_SERVICE_URL.trim().replace(/\/$/, "")}/predict`;
+  const apiUrl = cleanEnv(process.env.INFERENCE_API_URL);
+  if (apiUrl && (apiUrl.startsWith("http://") || apiUrl.startsWith("https://"))) {
+    const base = apiUrl.replace(/\/$/, "");
+    return base.endsWith("/predict") ? base : `${base}/predict`;
   }
   return "";
 }
@@ -152,7 +161,7 @@ function resolveRemotePredictUrl(): string {
 export function getModelStatus() {
   const remoteUrl = resolveRemotePredictUrl();
   const mode =
-    process.env.INFERENCE_MODE === "remote" || Boolean(process.env.INFERENCE_SERVICE_URL)
+    cleanEnv(process.env.INFERENCE_MODE) === "remote" || Boolean(cleanEnv(process.env.INFERENCE_SERVICE_URL))
       ? "remote"
       : "onnx";
   const modelPath = resolveModelPath();
@@ -165,6 +174,7 @@ export function getModelStatus() {
     available,
     mode,
     hasModelFile: hasOnnxFile,
+    hasServiceBinding: Boolean(cleanEnv(process.env.INFERENCE_SERVICE_URL)),
     hasSpec: Boolean(spec),
     hasMetrics: Boolean(metrics),
     spec: spec ?? null,
@@ -431,21 +441,42 @@ export async function runRealInference(imageBuffer: Buffer): Promise<InferenceOu
       throw new ModelNotReadyError("Inference backend URL is not configured.");
     }
     const form = new FormData();
-    form.append("image", new Blob([new Uint8Array(imageBuffer)]), "fundus.jpg");
+    form.append("image", new Blob([new Uint8Array(imageBuffer)], { type: "image/jpeg" }), "fundus.jpg");
     const headers: Record<string, string> = {};
-    if (process.env.INFERENCE_API_KEY) {
-      headers.Authorization = `Bearer ${process.env.INFERENCE_API_KEY}`;
+    const apiKey = cleanEnv(process.env.INFERENCE_API_KEY);
+    if (apiKey) {
+      headers.Authorization = `Bearer ${apiKey}`;
+    }
+    const bypassSecret = cleanEnv(process.env.VERCEL_AUTOMATION_BYPASS_SECRET);
+    if (bypassSecret) {
+      headers["x-vercel-protection-bypass"] = bypassSecret;
     }
     const res = await fetch(apiUrl, {
       method: "POST",
       body: form,
       headers,
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(45000),
     });
     if (!res.ok) {
-      throw new Error(`Inference backend returned HTTP ${res.status}.`);
+      let detail = "";
+      try {
+        const body = (await res.json()) as { detail?: string };
+        detail = typeof body.detail === "string" ? body.detail.slice(0, 120) : "";
+      } catch {
+        // ignore non-JSON body
+      }
+      const err = new Error(
+        `Inference backend returned HTTP ${res.status}${detail ? `: ${detail}` : ""}`
+      );
+      err.name = `RemoteInferenceHTTP${res.status}`;
+      throw err;
     }
-    const data = (await res.json()) as { scores: number[] };
+    const data = (await res.json()) as { scores?: number[] };
+    if (!Array.isArray(data.scores) || data.scores.length !== 5) {
+      const err = new Error("Inference backend returned unexpected score format.");
+      err.name = "RemoteInferenceFormatError";
+      throw err;
+    }
     const scores = normalizeToProbabilities(data.scores);
     return buildInferenceOutput(scores, spec);
   }

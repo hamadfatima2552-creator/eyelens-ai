@@ -12,6 +12,7 @@ import {
 } from "@/lib/inference";
 import { getUserUsageToday, incrementUserUsageToday } from "@/lib/usage";
 import { DISCLAIMER_SHORT } from "@/lib/constants";
+import { logServerError } from "@/lib/safe-log";
 
 function getMaxUploadBytes(): number {
   const mb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "4", 10);
@@ -130,11 +131,16 @@ export async function POST(request: Request) {
       disclaimer: DISCLAIMER_SHORT,
     });
   } catch (err) {
+    logServerError("api/predict", err);
     if (err instanceof ModelNotReadyError) {
       return NextResponse.json({ error: err.message }, { status: 503 });
     }
+    const errorCode = err instanceof Error ? err.name : "InferenceError";
     return NextResponse.json(
-      { error: "Could not complete image analysis. Please ensure the image is a valid retinal fundus photo." },
+      {
+        error: "Could not complete image analysis. Please ensure the image is a valid retinal fundus photo.",
+        errorCode,
+      },
       { status: 500 }
     );
   }

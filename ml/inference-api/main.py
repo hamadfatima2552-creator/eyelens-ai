@@ -16,8 +16,8 @@ CANDIDATE_PATHS = [
     str(BASE_DIR.parent / "model" / "eyelens_dr_efficientnetb0.onnx"),
     "/tmp/eyelens_dr_efficientnetb0.onnx",
 ]
-MODEL_URL = os.environ.get("MODEL_URL", "").strip()
-API_KEY = os.environ.get("INFERENCE_API_KEY", "").strip()
+MODEL_URL = os.environ.get("MODEL_URL", "").strip().strip('"').strip("'")
+API_KEY = os.environ.get("INFERENCE_API_KEY", "").strip().strip('"').strip("'")
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "4")) * 1024 * 1024
 
 _session: ort.InferenceSession | None = None

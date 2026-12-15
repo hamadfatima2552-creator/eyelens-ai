@@ -28,6 +28,7 @@ export async function GET() {
       dbName,
       modelAvailable: model.available,
       inferenceMode: model.mode,
+      hasServiceBinding: model.hasServiceBinding,
     });
   } catch (err) {
     logServerError("api/health", err);
