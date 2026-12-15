@@ -12,6 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { DISCLAIMER_SHORT, DR_GRADES } from "@/lib/constants";
 import { FundusIllustration } from "@/components/landing/fundus-illustration";
+import { Reveal } from "@/components/shared/reveal";
 
 const GRADE_STYLES = [
   "bg-teal text-white",
@@ -75,6 +76,7 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-sm animate-fade-up [animation-delay:150ms] lg:max-w-md">
+            <div className="pointer-events-none absolute -inset-3 rounded-full border border-teal-light/40 animate-pulse-ring" aria-hidden />
             <div className="animate-float rounded-full border border-white/15 bg-white/5 p-3 shadow-2xl shadow-black/40">
               <FundusIllustration />
             </div>
@@ -88,19 +90,21 @@ export default function Home() {
       {/* About DR */}
       <section id="about" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-2">
-          <div>
+          <Reveal>
             <p className="text-sm font-semibold uppercase tracking-wider text-teal-dark">Learn</p>
             <h2 className="mt-2 text-3xl font-bold text-navy">What is diabetic retinopathy?</h2>
             <p className="mt-4 text-slate-700">
               It is one of the most common complications of diabetes and a leading cause of preventable vision loss
               worldwide. This project studies automated severity grading using transfer learning on a public dataset.
             </p>
-          </div>
+          </Reveal>
           <ul className="space-y-3">
-            {DR_FACTS.map((f) => (
-              <li key={f} className="flex gap-3 rounded-xl border bg-white p-4 shadow-sm transition hover:border-teal hover:shadow-md">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal" aria-hidden />
-                <span className="text-slate-700">{f}</span>
+            {DR_FACTS.map((f, i) => (
+              <li key={f}>
+                <Reveal delay={i * 80} className="flex gap-3 rounded-xl border bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-teal hover:shadow-md">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal" aria-hidden />
+                  <span className="text-slate-700">{f}</span>
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -110,18 +114,22 @@ export default function Home() {
       {/* Grades */}
       <section id="grades" className="bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <p className="text-sm font-semibold uppercase tracking-wider text-teal-dark">Severity scale</p>
-          <h2 className="mt-2 text-3xl font-bold text-navy">The five DR severity grades</h2>
-          <p className="mt-2 text-slate-600">Educational reference only &mdash; these are not predictions.</p>
+          <Reveal>
+            <p className="text-sm font-semibold uppercase tracking-wider text-teal-dark">Severity scale</p>
+            <h2 className="mt-2 text-3xl font-bold text-navy">The five DR severity grades</h2>
+            <p className="mt-2 text-slate-600">Educational reference only &mdash; these are not predictions.</p>
+          </Reveal>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {DR_GRADES.map((g) => (
-              <article key={g.grade} className="group rounded-xl border bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                <span className={cn("inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold", GRADE_STYLES[g.grade])}>
-                  {g.grade}
-                </span>
-                <h3 className="mt-3 font-semibold text-navy">{g.name}</h3>
-                <p className="mt-2 text-sm text-slate-600">{g.description}</p>
-              </article>
+            {DR_GRADES.map((g, i) => (
+              <Reveal key={g.grade} delay={i * 75}>
+                <article className="group h-full rounded-xl border bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal/60 hover:shadow-lg">
+                  <span className={cn("inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-transform duration-300 group-hover:scale-110", GRADE_STYLES[g.grade])}>
+                    {g.grade}
+                  </span>
+                  <h3 className="mt-3 font-semibold text-navy">{g.name}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{g.description}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
           <Link href="/diseases" className="mt-8 inline-flex items-center gap-1 font-medium text-teal-dark hover:underline">
@@ -132,17 +140,21 @@ export default function Home() {
 
       {/* Workflow */}
       <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <p className="text-sm font-semibold uppercase tracking-wider text-teal-dark">AI workflow</p>
-        <h2 className="mt-2 text-3xl font-bold text-navy">How the analysis will work</h2>
+        <Reveal>
+          <p className="text-sm font-semibold uppercase tracking-wider text-teal-dark">AI workflow</p>
+          <h2 className="mt-2 text-3xl font-bold text-navy">How the analysis will work</h2>
+        </Reveal>
         <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="relative rounded-xl border bg-white p-6 shadow-sm transition hover:shadow-md">
-              <span className="absolute right-4 top-4 text-3xl font-bold text-slate-100">{i + 1}</span>
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-light text-teal-dark">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <h3 className="mt-4 font-semibold text-navy">{title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{text}</p>
+            <li key={title}>
+              <Reveal delay={i * 90} className="relative h-full rounded-xl border bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                <span className="absolute right-4 top-4 text-3xl font-bold text-slate-100">{i + 1}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-light text-teal-dark">
+                  <Icon className="h-6 w-6" aria-hidden />
+                </span>
+                <h3 className="mt-4 font-semibold text-navy">{title}</h3>
+                <p className="mt-2 text-sm text-slate-600">{text}</p>
+              </Reveal>
             </li>
           ))}
         </ol>

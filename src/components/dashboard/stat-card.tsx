@@ -13,7 +13,7 @@ export function StatCard({
   icon: LucideIcon;
 }) {
   return (
-    <Card className="transition hover:shadow-md">
+    <Card className="animate-fade-up transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
       <CardContent className="flex items-center gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-light text-teal-dark">
           <Icon className="h-6 w-6" aria-hidden />

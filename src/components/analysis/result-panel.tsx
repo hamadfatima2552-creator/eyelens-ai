@@ -27,7 +27,7 @@ export function ResultPanel({ result }: { result: AnalysisResult | null }) {
   const analyzedDate = result.analyzedAt ? new Date(result.analyzedAt).toLocaleString() : null;
 
   return (
-    <Card aria-live="polite">
+    <Card aria-live="polite" className="animate-fade-up">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-navy">
