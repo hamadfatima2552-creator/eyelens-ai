@@ -31,11 +31,18 @@ export async function GET() {
     });
   } catch (err) {
     logServerError("api/health", err);
+    const errorType = err instanceof Error ? err.name : "UnknownError";
+    const errorCode =
+      err instanceof Error && "code" in err && typeof (err as { code?: unknown }).code === "number"
+        ? (err as { code: number }).code
+        : undefined;
     return NextResponse.json(
       {
         status: "error",
         database: "disconnected",
         modelAvailable: model.available,
+        errorType,
+        ...(errorCode !== undefined ? { errorCode } : {}),
         message: "Unable to connect to MongoDB Atlas. Check your connection string and IP allowlist.",
       },
       { status: 503 }
