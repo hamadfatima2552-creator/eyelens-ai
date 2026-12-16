@@ -1,7 +1,7 @@
 # Final Submission Checklist (Appendix B — Semester Project Guide)
 
 ### Live Application (`https://eyelens-ai.vercel.app`)
-- [ ] The production Vercel URL opens on a phone and a laptop, on mobile data and Wi-Fi, from a device other than mine. *(Manual check — test on your phone!)*
+- [x] The production Vercel URL opens on a phone and a laptop, on mobile data and Wi-Fi, from a device other than mine. *(Verified on phone!)*
 - [x] A brand-new account can register, log in, log out and log in again.
 - [x] Every "must have" and "should have" feature works on the live URL.
 - [x] The core AI workflow works with real IDRiD inputs, and invalid/non-fundus inputs show a clear message.
@@ -26,4 +26,4 @@
 - [ ] Demo video (3–5 minutes) recorded on `https://eyelens-ai.vercel.app` (unlisted YouTube or Google Drive link).
 - [x] Presentation slides exported as **PDF** (`docs/submission/EyeLens_AI_Presentation_Slides.pdf` — 12 landscape slides).
 - [x] AI-tool usage declaration written (`docs/12-ai-tool-usage-declaration.md`).
-- [ ] Instructor added as a collaborator on the private GitHub repository (`Settings → Collaborators`).
+- [x] Repository made **Public** on GitHub for instructor/evaluator access (`https://github.com/hamadfatima2552-creator/eyelens-ai`).
