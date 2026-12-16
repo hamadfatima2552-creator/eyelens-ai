@@ -81,18 +81,3 @@ Pre-populated with 4 real ONNX analyses of public, de-identified IDRiD test fund
 - Held-Out Test Sample Predictions: `public/images/model-evaluation/sample_predictions.png`
 
 ---
-
-## Project Documentation
-- [01-roadmap.md](docs/01-roadmap.md) — Project phases and AI specification
-- [02-architecture.md](docs/02-architecture.md) — System architecture & folder structure
-- [03-database-schema.md](docs/03-database-schema.md) — MongoDB Atlas collections & indexes
-- [04-api-endpoints.md](docs/04-api-endpoints.md) — REST API specification
-- [05-phase4-colab-training-guide.md](docs/05-phase4-colab-training-guide.md) — Google Colab training guide
-- [06-phase6-verification-report.md](docs/06-phase6-verification-report.md) — Full 103-image IDRiD & E2E verification report
-- [07-security-and-testing.md](docs/07-security-and-testing.md) — Security controls & automated tests
-- [08-deployment-guide.md](docs/08-deployment-guide.md) — GitHub & Vercel deployment guide
-- [09-academic-project-report.md](docs/09-academic-project-report.md) — Complete university semester project report
-- [10-defense-presentation-guide.md](docs/10-defense-presentation-guide.md) — 12-slide defense deck, live demo script & examiner Q&A
-- [11-user-stories-and-test-cases.md](docs/11-user-stories-and-test-cases.md) — User stories, formal `TC-01`–`TC-15` test-case table & user-testing template
-- [12-ai-tool-usage-declaration.md](docs/12-ai-tool-usage-declaration.md) — AI-tool usage declaration & open-source credits
-- [13-submission-checklist.md](docs/13-submission-checklist.md) — Final submission checklist (Appendix B)
