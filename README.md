@@ -65,11 +65,11 @@ npm test                     # Automated unit & security test suite (9 tests)
 ---
 
 ## Evaluator Test Account (Live Site)
-*(Before final submission, create a demo account on https://eyelens-ai.vercel.app, run 3–5 public IDRiD test images so Dashboard & History contain sample records, and fill in the demo credentials below for your instructor.)*
+Pre-populated with 4 real ONNX analyses of public, de-identified IDRiD test fundus images (demonstrating Grade 0, Grade 2, Grade 4, and Inconclusive handling):
 
 - **Live URL:** https://eyelens-ai.vercel.app/login
-- **Demo Email:** `demo@eyelens.edu` *(replace with your created demo account)*
-- **Demo Password:** `*(add your demo account password here before submission)*`
+- **Demo Email:** `evaluator@eyelens-demo.edu`
+- **Demo Password:** `EyeLensDemo!2026`
 
 ---
 

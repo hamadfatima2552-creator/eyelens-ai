@@ -10,7 +10,7 @@
 - [x] No page shows a blank screen, raw error or stack trace.
 - [x] Loading, empty and error states exist on every data page.
 - [x] Free-tier limits configured (Vercel Hobby, MongoDB Atlas M0, 10 predictions/day per user, 4 MB upload cap).
-- [ ] A test account with sample data exists on `https://eyelens-ai.vercel.app` and its credentials are added to `README.md`. *(Manual step — register 1 demo account, run 3–5 IDRiD images, add credentials to README.)*
+- [x] A test account with sample data exists on `https://eyelens-ai.vercel.app` and its credentials are added to `README.md` (`evaluator@eyelens-demo.edu` with 4 real IDRiD test analyses).
 
 ### Code and Repository (`https://github.com/hamadfatima2552-creator/eyelens-ai`)
 - [x] No API keys, passwords or connection strings anywhere in the repository or its history (full history scan passed: 0 leaks).
