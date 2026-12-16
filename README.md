@@ -73,11 +73,37 @@ Pre-populated with 4 real ONNX analyses of public, de-identified IDRiD test fund
 
 ---
 
+## Application Screenshots (Live Production Site)
+
+### Dashboard
+![EyeLens AI Dashboard](public/images/screenshots/dashboard.png)
+
+### Scan History
+![EyeLens AI Scan History](public/images/screenshots/history.png)
+
+### Model Performance
+![EyeLens AI Model Performance](public/images/screenshots/model-performance.png)
+
+### Landing Page
+![EyeLens AI Landing Page](public/images/screenshots/landing.png)
+
+---
+
 ## Evaluation Visuals (Exported from Google Colab)
-- Training & Validation Curves: `public/images/model-evaluation/training_curves.png`
-- Confusion Matrix (103 IDRiD Test Images): `public/images/model-evaluation/confusion_matrix.png`
-- One-vs-Rest ROC Curves: `public/images/model-evaluation/roc_curves.png`
-- Dataset Distribution: `public/images/model-evaluation/dataset_distribution.png`
-- Held-Out Test Sample Predictions: `public/images/model-evaluation/sample_predictions.png`
+
+### Training & Validation Curves
+![Training and Validation Curves](public/images/model-evaluation/training_curves.png)
+
+### Confusion Matrix (103 Held-Out IDRiD Test Images)
+![Confusion Matrix](public/images/model-evaluation/confusion_matrix.png)
+
+### One-vs-Rest ROC Curves
+![One-vs-Rest ROC Curves](public/images/model-evaluation/roc_curves.png)
+
+### Dataset Distribution
+![IDRiD Dataset Distribution](public/images/model-evaluation/dataset_distribution.png)
+
+### Held-Out Test Sample Predictions
+![Held-Out Test Sample Predictions](public/images/model-evaluation/sample_predictions.png)
 
 ---
