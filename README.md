@@ -1,6 +1,7 @@
 # EyeLens AI — Diabetic Retinopathy Detection & Severity Grading System
 
-**Live Production Deployment:** https://eyelens-ai.vercel.app
+**Live Production Deployment:** https://eyelens-ai.vercel.app  
+**Demo Video:** [EyeLens AI Demo Video (MP4)](docs/submission/EyeLens_AI_Demo_Video.mp4) | **Final Report:** [PDF](docs/submission/EyeLens_AI_Final_Project_Report.pdf) | **Slides:** [PDF](docs/submission/EyeLens_AI_Presentation_Slides.pdf)
 
 **EyeLens AI** is a full-stack university semester research prototype that grades **diabetic retinopathy (DR) severity** from **color retinal fundus photographs** into five international clinical categories using a custom-trained **EfficientNetB0** convolutional neural network exported to **ONNX**.
 

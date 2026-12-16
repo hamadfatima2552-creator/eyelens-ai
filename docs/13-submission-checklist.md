@@ -23,7 +23,7 @@
 - [x] Final report exported as **PDF** (`docs/submission/EyeLens_AI_Final_Project_Report.pdf`, following all 9 chapters of Section 16.2 — add your 5 genuine user-testing notes before final print if desired).
 - [x] Formal test-case table (`TC-01` – `TC-15`) + automated API test evidence (`tests/`, 9/9 passed).
 - [x] AI evaluation set (103 official IDRiD test images) and honest accuracy/QWK/ROC-AUC results (`ml/model/evaluation_metrics.json` & `docs/06-phase6-verification-report.md`).
-- [ ] Demo video (3–5 minutes) recorded on `https://eyelens-ai.vercel.app` (unlisted YouTube or Google Drive link).
+- [x] Demo video recorded on `https://eyelens-ai.vercel.app` and pushed to `docs/submission/EyeLens_AI_Demo_Video.mp4`.
 - [x] Presentation slides exported as **PDF** (`docs/submission/EyeLens_AI_Presentation_Slides.pdf` — 12 landscape slides).
 - [x] AI-tool usage declaration written (`docs/12-ai-tool-usage-declaration.md`).
 - [x] Repository made **Public** on GitHub for instructor/evaluator access (`https://github.com/hamadfatima2552-creator/eyelens-ai`).
