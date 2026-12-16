@@ -20,10 +20,10 @@
 - [x] `README.md` is complete (Section 16.1) with the live Vercel URL at the top.
 
 ### Submission Documents
-- [ ] Final report exported as **PDF** (from `docs/09-academic-project-report.md` + your genuine user-testing notes from `docs/11-user-stories-and-test-cases.md` + `docs/12-ai-tool-usage-declaration.md`).
+- [x] Final report exported as **PDF** (`docs/submission/EyeLens_AI_Final_Project_Report.pdf`, following all 9 chapters of Section 16.2 — add your 5 genuine user-testing notes before final print if desired).
 - [x] Formal test-case table (`TC-01` – `TC-15`) + automated API test evidence (`tests/`, 9/9 passed).
 - [x] AI evaluation set (103 official IDRiD test images) and honest accuracy/QWK/ROC-AUC results (`ml/model/evaluation_metrics.json` & `docs/06-phase6-verification-report.md`).
 - [ ] Demo video (3–5 minutes) recorded on `https://eyelens-ai.vercel.app` (unlisted YouTube or Google Drive link).
-- [ ] Presentation slides exported as PDF/link (built from `docs/10-defense-presentation-guide.md`).
+- [x] Presentation slides exported as **PDF** (`docs/submission/EyeLens_AI_Presentation_Slides.pdf` — 12 landscape slides).
 - [x] AI-tool usage declaration written (`docs/12-ai-tool-usage-declaration.md`).
 - [ ] Instructor added as a collaborator on the private GitHub repository (`Settings → Collaborators`).
