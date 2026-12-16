@@ -64,6 +64,24 @@ npm test                     # Automated unit & security test suite (9 tests)
 
 ---
 
+## Evaluator Test Account (Live Site)
+*(Before final submission, create a demo account on https://eyelens-ai.vercel.app, run 3–5 public IDRiD test images so Dashboard & History contain sample records, and fill in the demo credentials below for your instructor.)*
+
+- **Live URL:** https://eyelens-ai.vercel.app/login
+- **Demo Email:** `demo@eyelens.edu` *(replace with your created demo account)*
+- **Demo Password:** `*(add your demo account password here before submission)*`
+
+---
+
+## Evaluation Visuals (Exported from Google Colab)
+- Training & Validation Curves: `public/images/model-evaluation/training_curves.png`
+- Confusion Matrix (103 IDRiD Test Images): `public/images/model-evaluation/confusion_matrix.png`
+- One-vs-Rest ROC Curves: `public/images/model-evaluation/roc_curves.png`
+- Dataset Distribution: `public/images/model-evaluation/dataset_distribution.png`
+- Held-Out Test Sample Predictions: `public/images/model-evaluation/sample_predictions.png`
+
+---
+
 ## Project Documentation
 - [01-roadmap.md](docs/01-roadmap.md) — Project phases and AI specification
 - [02-architecture.md](docs/02-architecture.md) — System architecture & folder structure
@@ -75,3 +93,6 @@ npm test                     # Automated unit & security test suite (9 tests)
 - [08-deployment-guide.md](docs/08-deployment-guide.md) — GitHub & Vercel deployment guide
 - [09-academic-project-report.md](docs/09-academic-project-report.md) — Complete university semester project report
 - [10-defense-presentation-guide.md](docs/10-defense-presentation-guide.md) — 12-slide defense deck, live demo script & examiner Q&A
+- [11-user-stories-and-test-cases.md](docs/11-user-stories-and-test-cases.md) — User stories, formal `TC-01`–`TC-15` test-case table & user-testing template
+- [12-ai-tool-usage-declaration.md](docs/12-ai-tool-usage-declaration.md) — AI-tool usage declaration & open-source credits
+- [13-submission-checklist.md](docs/13-submission-checklist.md) — Final submission checklist (Appendix B)
